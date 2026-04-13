@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Técnico en Informática</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050c14;
+    --surface: #0b1929;
+    --card: #0f2035;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --text: #e8f4fd;
+    --text-muted: #7a9ab8;
+    --border: rgba(0,212,255,0.15);
+    --glow: 0 0 30px rgba(0,212,255,0.25);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  /* ── Grid background ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── Slides wrapper ── */
+  #deck {
+    width: 100%; height: 100vh;
+    position: relative; overflow: hidden;
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 60px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .6s ease, transform .6s ease;
+    transform: translateX(60px);
+    z-index: 1;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: all;
+    transform: translateX(0);
+  }
+  .slide.out {
+    opacity: 0; transform: translateX(-60px);
+    pointer-events: none;
+  }
+
+  /* ── Nav ── */
+  #nav {
+    position: fixed; bottom: 36px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px;
+    z-index: 100;
+    background: rgba(11,25,41,0.8);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 10px 24px;
+    backdrop-filter: blur(16px);
+  }
+  #nav button {
+    background: none; border: none;
+    color: var(--text-muted); cursor: pointer;
+    font-size: 18px; transition: color .2s;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+  }
+  #nav button:hover { color: var(--accent); }
+  #counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-muted);
+    min-width: 48px; text-align: center;
+  }
+  .dot-row { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-muted); cursor: pointer;
+    transition: all .3s;
+  }
+  .dot.on { background: var(--accent); transform: scale(1.4); }
+
+  /* ── Slide number ── */
+  .slide-num {
+    position: absolute; top: 28px; right: 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 2px;
+  }
+
+  /* ────── SLIDE 1 — COVER ────── */
+  #s1 { text-align: center; }
+  .cover-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--accent); text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 6px 18px; border-radius: 100px;
+    margin-bottom: 32px;
+    animation: fadeUp .8s .2s both;
+  }
+  .cover-title {
+    font-size: clamp(42px, 6vw, 80px);
+    font-weight: 800; line-height: 1.05;
+    animation: fadeUp .8s .4s both;
+    max-width: 900px;
+  }
+  .cover-title span { color: var(--accent); }
+  .cover-sub {
+    margin-top: 24px; font-size: 18px;
+    color: var(--text-muted); max-width: 620px;
+    line-height: 1.6; animation: fadeUp .8s .6s both;
+  }
+  .cover-line {
+    margin-top: 48px;
+    width: 120px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    animation: expandW .8s .8s both;
+  }
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); pointer-events: none;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(0,212,255,0.06); top:-100px; right:-100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(124,58,237,0.07); bottom:-50px; left:-80px; }
+
+  /* ────── SLIDE 2 — CONCEPTO ────── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; width: 100%; max-width: 1100px; align-items: center; }
+  .col-text h2 { font-size: clamp(28px,3.5vw,46px); font-weight: 800; line-height: 1.1; margin-bottom: 20px; }
+  .col-text h2 em { color: var(--accent); font-style: normal; }
+  .col-text p { font-size: 15px; color: var(--text-muted); line-height: 1.75; margin-bottom: 16px; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; padding: 5px 14px; border-radius: 100px;
+    border: 1px solid; letter-spacing: 1px;
+  }
+  .tag.a { color: var(--accent); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.06); }
+  .tag.b { color: var(--accent3); border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.06); }
+  .tag.c { color: #f59e0b; border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); }
+
+  .concept-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    position: relative; overflow: hidden;
+  }
+  .concept-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .concept-icon { font-size: 52px; margin-bottom: 20px; display: block; }
+  .concept-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .concept-card p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+  /* ────── SLIDE 3 — ÁMBITOS ────── */
+  .full-w { width: 100%; max-width: 1100px; }
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .section-title { font-size: clamp(26px,3vw,42px); font-weight: 800; margin-bottom: 40px; }
+  .section-title em { color: var(--accent); font-style: normal; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .ambito-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+    transition: transform .3s, border-color .3s, box-shadow .3s;
+    cursor: default;
+  }
+  .ambito-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,212,255,0.35);
+    box-shadow: var(--glow);
+  }
+  .ambito-icon { font-size: 32px; margin-bottom: 12px; }
+  .ambito-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .ambito-card p { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .ambito-card .chip {
+    display: inline-block; margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 3px 10px;
+    border-radius: 100px; border: 1px solid;
+  }
+
+  /* ────── SLIDE 4 — HABILIDADES ────── */
+  .skills-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; max-width: 1100px; align-items: start; }
+  .skill-block { display: flex; flex-direction: column; gap: 14px; }
+  .skill-item { display: flex; align-items: center; gap: 14px; }
+  .skill-bar-wrap { flex: 1; }
+  .skill-label { font-size: 13px; font-weight: 600; margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .skill-label span { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+  .skill-bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; }
+  .skill-fill { height: 100%; border-radius: 10px; animation: grow 1.2s ease both; }
+  @keyframes grow { from { width: 0 !important; } }
+
+  .soft-list { display: flex; flex-direction: column; gap: 12px; }
+  .soft-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+  }
+  .soft-item .ico { font-size: 22px; flex-shrink: 0; }
+  .soft-item h4 { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+  .soft-item p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ────── SLIDE 5 — ROL ACTUAL ────── */
+  .timeline { position: relative; width: 100%; max-width: 900px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 24px; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(180deg, var(--accent), var(--accent2), transparent);
+  }
+  .t-item { display: flex; gap: 28px; margin-bottom: 28px; align-items: flex-start; }
+  .t-dot {
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+    box-shadow: 0 0 18px rgba(0,212,255,0.2);
+  }
+  .t-content { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; }
+  .t-content h3 { font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+  .t-content p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* ────── SLIDE 6 — FUTURO ────── */
+  .future-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; width: 100%; max-width: 1100px; }
+  .future-card {
+    border-radius: 16px; padding: 26px;
+    position: relative; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .future-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, currentColor 0%, transparent 60%);
+    opacity: .05; pointer-events: none;
+  }
+  .future-card.f1 { background: rgba(0,212,255,0.05); }
+  .future-card.f2 { background: rgba(124,58,237,0.05); }
+  .future-card.f3 { background: rgba(16,185,129,0.05); }
+  .future-card.f4 { background: rgba(245,158,11,0.05); }
+  .future-card .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 48px; font-weight: 700; opacity: .12;
+    position: absolute; top: 10px; right: 16px;
+  }
+  .future-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .future-card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .future-card .ficon { font-size: 28px; margin-bottom: 12px; }
+
+  /* ────── SLIDE 7 — CIERRE ────── */
+  #s7 { text-align: center; }
+  .close-quote {
+    font-size: clamp(22px,3vw,38px); font-weight: 700;
+    line-height: 1.3; max-width: 760px;
+    margin-bottom: 32px; animation: fadeUp .8s .3s both;
+  }
+  .close-quote em { color: var(--accent); font-style: normal; }
+  .close-cards { display: flex; gap: 16px; margin-top: 16px; animation: fadeUp .8s .5s both; }
+  .close-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 26px; text-align: left;
+    flex: 1;
+  }
+  .close-card .cc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 30px; font-weight: 700; color: var(--accent);
+    line-height: 1;
+  }
+  .close-card p { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  /* ────── ANIMATIONS ────── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes expandW { from { width:0; } }
+
+  .anim { animation: fadeUp .6s ease both; }
+  .anim-1 { animation-delay: .1s; }
+  .anim-2 { animation-delay: .2s; }
+  .anim-3 { animation-delay: .3s; }
+  .anim-4 { animation-delay: .4s; }
+  .anim-5 { animation-delay: .5s; }
+  .anim-6 { animation-delay: .6s; }
+
+  /* scrollable on small screens */
+  @media (max-width: 768px) {
+    .two-col, .grid3, .skills-wrap, .future-grid { grid-template-columns: 1fr; }
+    .slide { padding: 30px 20px 80px; overflow-y: auto; justify-content: flex-start; padding-top: 40px; }
+    .cover-title { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ── SLIDE 1 — COVER ── -->
+  <section class="slide active" id="s1">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="cover-badge">Presentación Educativa · 2025</div>
+    <h1 class="cover-title">¿Qué significa ser<br><span>Técnico en Informática?</span></h1>
+    <p class="cover-sub">Concepto, ámbitos de desempeño y el rol del técnico en la sociedad digital — presente y futuro.</p>
+    <div class="cover-line"></div>
+    <div class="cover-group" style="margin-top:36px;animation:fadeUp .8s 1s both;display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;border:1px solid var(--border);padding:5px 14px;border-radius:100px;">Grupo 1</span>
+      <span style="font-size:13px;color:var(--text-muted);">Calbucura &nbsp;·&nbsp; Lagoria &nbsp;·&nbsp; Nieves</span>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 2 — CONCEPTO ── -->
+  <section class="slide" id="s2">
+    <div class="slide-num">02 / 07</div>
+    <div class="two-col">
+      <div class="col-text">
+        <p class="section-label anim anim-1">// Definición</p>
+        <h2 class="anim anim-2">El <em>Técnico en Informática</em></h2>
+        <p class="anim anim-3">Es un profesional capacitado para instalar, configurar, mantener y gestionar sistemas informáticos, redes y software. Su formación combina conocimiento técnico con resolución de problemas reales.</p>
+        <p class="anim anim-4">No es solo quien "arregla computadoras": es un agente clave en el funcionamiento de organizaciones modernas, garantizando que la tecnología sirva como herramienta de productividad y desarrollo.</p>
+        <div class="tag-row anim anim-5">
+          <span class="tag a">Hardware</span>
+          <span class="tag a">Software</span>
+          <span class="tag b">Redes</span>
+          <span class="tag b">Soporte</span>
+          <span class="tag c">Seguridad</span>
+          <span class="tag c">Datos</span>
+        </div>
+      </div>
+      <div class="anim anim-4">
+        <div class="concept-card" style="margin-bottom:16px">
+          <span class="concept-icon">🖥️</span>
+          <h3>Perfil técnico-operativo</h3>
+          <p>Dominio de herramientas, sistemas operativos, dispositivos y protocolos de comunicación que sostienen la infraestructura tecnológica.</p>
+        </div>
+        <div class="concept-card">
+          <span class="concept-icon">🧩</span>
+          <h3>Perfil resolutivo</h3>
+          <p>Capacidad de diagnosticar fallas, proponer soluciones y adaptarse a tecnologías en constante evolución.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 3 — ÁMBITOS ── -->
+  <section class="slide" id="s3">
+    <div class="slide-num">03 / 07</div>
+    <div class="full-w">
+      <p class="section-label anim anim-1">// Ámbitos de desempeño</p>
+      <h2 class="section-title anim anim-2">¿Dónde se <em>desempeña</em>?</h2>
+      <div class="grid3">
+        <div class="ambito-card anim anim-2">
+          <div class="ambito-icon">🏢</div>
+          <h3>Empresas y organizaciones</h3>
+          <p>Soporte técnico interno, administración de redes corporativas y gestión de equipos de trabajo.</p>
+          <span class="chip" style="color:var(--accent);border-color:rgba(0,212,255,0.3)">Soporte TI</span>
+        </div>
+        <div class="ambito-card anim anim-3">
+          <div class="ambito-icon">🏫</div>
+          <h3>Educación</h3>
+          <p>Mantenimiento de laboratorios, asistencia a docentes y gestión de plataformas educativas digitales.</p>
+          <span class="chip" style="color:var(--accent3);border-color:rgba(16,185,129,0.3)">EdTech</span>
+        </div>
+        <div class="ambito-card anim anim-4">
+          <div class="ambito-icon">🏥</div>
+          <h3>Salud</h3>
+          <p>Mantenimiento de equipos médicos con componentes digitales, historias clínicas y sistemas hospitalarios.</p>
+          <span class="chip" style="color:#f59e0b;border-color:rgba(245,158,11,0.3)">HealthTech</span>
+        </div>
+        <div class="ambito-card anim anim-3">
+          <div class="ambito-icon">🏛️</div>
+          <h3>Sector público</h3>
+          <p>Modernización del Estado, sistemas de gestión municipal y atención ciudadana digital.</p>
+          <span class="chip" style="color:var(--accent);border-color:rgba(0,212,255,0.3)">GovTech</span>
+        </div>
+        <div class="ambito-card anim anim-4">
+          <div class="ambito-icon">🛒</div>
+          <h3>Comercio y servicios</h3>
+          <p>Sistemas de punto de venta, e-commerce, logística digital y seguridad informática para negocios.</p>
+          <span class="chip" style="color:var(--accent3);border-color:rgba(16,185,129,0.3)">Retail TI</span>
+        </div>
+        <div class="ambito-card anim anim-5">
+          <div class="ambito-icon">💼</div>
+          <h3>Emprendimiento propio</h3>
+          <p>Servicios técnicos independientes, consultoría, mantenimiento a domicilio y desarrollo de microempresas TI.</p>
+          <span class="chip" style="color:#f59e0b;border-color:rgba(245,158,11,0.3)">Freelance</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 4 — HABILIDADES ── -->
+  <section class="slide" id="s4">
+    <div class="slide-num">04 / 07</div>
+    <div class="skills-wrap">
+      <div>
+        <p class="section-label anim anim-1">// Competencias técnicas</p>
+        <h2 class="section-title anim anim-2" style="font-size:clamp(22px,2.5vw,34px);margin-bottom:24px">Habilidades <em>clave</em></h2>
+        <div class="skill-block anim anim-3">
+          <div>
+            <div class="skill-label">Sistemas Operativos <span>90%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:90%;background:linear-gradient(90deg,var(--accent),#0070ff)"></div></div>
+          </div>
+          <div>
+            <div class="skill-label">Redes y Conectividad <span>82%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:82%;background:linear-gradient(90deg,var(--accent2),#c026d3)"></div></div>
+          </div>
+          <div>
+            <div class="skill-label">Hardware y Mantenimiento <span>88%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:88%;background:linear-gradient(90deg,var(--accent3),#0d9488)"></div></div>
+          </div>
+          <div>
+            <div class="skill-label">Seguridad Informática <span>75%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:75%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+          </div>
+          <div>
+            <div class="skill-label">Programación básica <span>65%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:65%;background:linear-gradient(90deg,#6366f1,var(--accent2))"></div></div>
+          </div>
+          <div>
+            <div class="skill-label">Bases de Datos <span>70%</span></div>
+            <div class="skill-bar"><div class="skill-fill" style="width:70%;background:linear-gradient(90deg,var(--accent),var(--accent3))"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="section-label anim anim-1">// Habilidades blandas</p>
+        <h2 class="section-title anim anim-2" style="font-size:clamp(22px,2.5vw,34px);margin-bottom:24px">Más allá del <em>código</em></h2>
+        <div class="soft-list anim anim-3">
+          <div class="soft-item">
+            <span class="ico">🔍</span>
+            <div><h4>Pensamiento analítico</h4><p>Diagnóstico preciso de problemas y toma de decisiones bajo presión.</p></div>
+          </div>
+          <div class="soft-item">
+            <span class="ico">💬</span>
+            <div><h4>Comunicación efectiva</h4><p>Traducir conceptos técnicos para usuarios no especializados.</p></div>
+          </div>
+          <div class="soft-item">
+            <span class="ico">🔄</span>
+            <div><h4>Adaptabilidad</h4><p>Aprendizaje continuo ante la evolución acelerada de la tecnología.</p></div>
+          </div>
+          <div class="soft-item">
+            <span class="ico">🤝</span>
+            <div><h4>Trabajo en equipo</h4><p>Colaboración interdisciplinaria en entornos organizacionales diversos.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 5 — ROL ACTUAL ── -->
+  <section class="slide" id="s5">
+    <div class="slide-num">05 / 07</div>
+    <div style="width:100%;max-width:1000px;">
+      <p class="section-label anim anim-1">// Sociedad digital</p>
+      <h2 class="section-title anim anim-2">Rol <em>actual</em> del técnico</h2>
+      <div class="timeline">
+        <div class="t-item anim anim-2">
+          <div class="t-dot">🔧</div>
+          <div class="t-content">
+            <h3>Infraestructura crítica</h3>
+            <p>Sin técnicos, la infraestructura digital de hospitales, bancos, escuelas y empresas simplemente no funciona. Son el sistema inmune de la tecnología.</p>
+          </div>
+        </div>
+        <div class="t-item anim anim-3">
+          <div class="t-dot">🛡️</div>
+          <div class="t-content">
+            <h3>Primera línea en ciberseguridad</h3>
+            <p>Aplican parches, configuran firewalls y educan a los usuarios: la primera barrera contra amenazas digitales cotidianas.</p>
+          </div>
+        </div>
+        <div class="t-item anim anim-4">
+          <div class="t-dot">🌐</div>
+          <div class="t-content">
+            <h3>Inclusión digital</h3>
+            <p>Acercan la tecnología a comunidades, instituciones públicas y pequeñas empresas que de otra forma quedarían al margen de la digitalización.</p>
+          </div>
+        </div>
+        <div class="t-item anim anim-5">
+          <div class="t-dot">⚡</div>
+          <div class="t-content">
+            <h3>Agentes de productividad</h3>
+            <p>Resuelven cuellos de botella tecnológicos, optimizan procesos y habilitan la transformación digital en tiempo real.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 6 — FUTURO ── -->
+  <section class="slide" id="s6">
+    <div class="slide-num">06 / 07</div>
+    <div class="full-w">
+      <p class="section-label anim anim-1">// Perspectivas</p>
+      <h2 class="section-title anim anim-2">El técnico del <em>futuro</em></h2>
+      <div class="future-grid">
+        <div class="future-card f1 anim anim-2">
+          <span class="num">01</span>
+          <div class="ficon">🤖</div>
+          <h3>Inteligencia Artificial aplicada</h3>
+          <p>Mantenimiento y supervisión de sistemas de IA en entornos productivos. Los técnicos serán quienes "domestiquen" la IA para cada contexto.</p>
+        </div>
+        <div class="future-card f2 anim anim-3">
+          <span class="num">02</span>
+          <div class="ficon">☁️</div>
+          <h3>Cloud & Edge Computing</h3>
+          <p>Gestión de infraestructuras híbridas: nube pública, privada y procesamiento en el borde. Habilidad esencial para la próxima década.</p>
+        </div>
+        <div class="future-card f3 anim anim-4">
+          <span class="num">03</span>
+          <div class="ficon">📡</div>
+          <h3>IoT y sistemas conectados</h3>
+          <p>Instalación y mantenimiento de miles de dispositivos inteligentes en hogares, fábricas y ciudades: el técnico como arquitecto del mundo físico-digital.</p>
+        </div>
+        <div class="future-card f4 anim anim-5">
+          <span class="num">04</span>
+          <div class="ficon">🔐</div>
+          <h3>Ciberseguridad avanzada</h3>
+          <p>Con el aumento de amenazas, los técnicos especializados en seguridad serán uno de los perfiles más demandados y mejor remunerados del mercado.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SLIDE 7 — CIERRE ── -->
+  <section class="slide" id="s7">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <p class="section-label anim anim-1">// Conclusión</p>
+    <p class="close-quote">"El <em>Técnico en Informática</em> no repara máquinas:<br>sostiene el mundo que funciona sobre ellas."</p>
+    <div class="close-cards">
+      <div class="close-card anim anim-3">
+        <div class="cc-num">∞</div>
+        <p>Demanda laboral creciente en todos los sectores</p>
+      </div>
+      <div class="close-card anim anim-4">
+        <div class="cc-num">6+</div>
+        <p>Ámbitos profesionales donde puede desarrollarse</p>
+      </div>
+      <div class="close-card anim anim-5">
+        <div class="cc-num">360°</div>
+        <p>Perfil técnico, analítico, comunicativo y adaptable</p>
+      </div>
+    </div>
+    <p class="anim anim-6" style="margin-top:32px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-muted);letter-spacing:2px;">FIN DE LA PRESENTACIÓN</p>
+  </section>
+
+</div><!-- /deck -->
+
+<!-- ── NAVIGATION ── -->
+<div id="nav">
+  <button id="prevBtn" onclick="go(-1)" title="Anterior">&#8592;</button>
+  <div class="dot-row" id="dots"></div>
+  <span id="counter">01 / 07</span>
+  <button id="nextBtn" onclick="go(1)" title="Siguiente">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let cur = 0;
+  const total = slides.length;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('out');
+    setTimeout(() => slides[cur === n ? cur : cur].classList.remove('out'), 650);
+
+    // remove out from old
+    const old = cur;
+    cur = (n + total) % total;
+    slides[old].classList.remove('active');
+    setTimeout(() => slides[old].classList.remove('out'), 650);
+    slides[cur].classList.add('active');
+
+    // Reset & replay animations
+    slides[cur].querySelectorAll('.anim,.skill-fill,.cover-badge,.cover-title,.cover-sub,.cover-line,.close-quote,.close-cards,.section-label,.section-title').forEach(el => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+
+    dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === cur));
+    counter.textContent = String(cur + 1).padStart(2,'0') + ' / ' + String(total).padStart(2,'0');
+  }
+
+  function go(dir) { goTo(cur + dir); }
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft') go(-1);
+  });
+
+  // Touch swipe
+  let tx = 0;
+  document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+</script>
+</body>
+</html>
